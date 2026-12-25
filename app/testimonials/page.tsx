@@ -6,8 +6,9 @@ import { YouTubeShort } from "../components/YouTubeShort";
 import { videoTestimonials } from "@/content/testimonial-videos";
 
 export const metadata: Metadata = {
-  title: "Testimonials | Sania Asif",
-  description: "Written and video testimonials from clients of Sania Asif's practice.",
+  title: "Client Testimonials",
+  description: "Video stories from clients of Sania Asif, clinical psychologist in Karachi offering online counselling worldwide, about recovery and growth.",
+  alternates: { canonical: "/testimonials/" },
 };
 
 export default function TestimonialsPage() {
