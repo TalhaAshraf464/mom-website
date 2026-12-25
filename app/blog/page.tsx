@@ -7,8 +7,9 @@ import Link from "next/link";
 
 
 export const metadata: Metadata = {
-  title: "Blog | Sania Asif",
-  description: "Accessible articles about addiction recovery, anxiety, depression, OCD, and emotional wellbeing.",
+  title: "Blog",
+  description: "Accessible articles from clinical psychologist Sania Asif about addiction recovery, anxiety, depression, OCD, relationships and emotional wellbeing.",
+  alternates: { canonical: "/blog/" },
 };
 
 export default function BlogPage() {

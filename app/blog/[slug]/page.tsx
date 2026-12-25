@@ -16,7 +16,14 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPublishedPost((await params).slug);
-  return post ? { title: `${post.title} | Sania Asif`, description: post.excerpt } : {};
+  return post
+    ? {
+        title: post.title,
+        description: post.excerpt,
+        alternates: { canonical: `/blog/${post.slug}/` },
+        openGraph: { type: "article", title: post.title, description: post.excerpt, publishedTime: post.publishedAt, authors: ["Sania Asif"], images: ["/og.png"] },
+      }
+    : {};
 }
 
 export default async function BlogPostPage({ params }: Props) {

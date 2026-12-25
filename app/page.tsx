@@ -6,6 +6,62 @@ import Link from "next/link";
 import Image from "next/image";
 import { asset } from "@/lib/paths";
 import { videoTestimonials } from "@/content/testimonial-videos";
+import { faqs, services } from "@/content/services";
+import { absoluteUrl, practice } from "@/lib/site";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+// Structured data so search engines can show the practice, its location,
+// languages and FAQs. "<" is escaped so the JSON can't close the script tag.
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": absoluteUrl("/#sania-asif"),
+      name: practice.name,
+      jobTitle: practice.jobTitle,
+      description: "Clinical psychologist and addiction recovery specialist practising since 2008, offering counselling in Karachi and online worldwide.",
+      image: absoluteUrl("/sania-asif-portrait.jpeg"),
+      url: absoluteUrl("/"),
+      knowsLanguage: practice.languages,
+      knowsAbout: services.map(service => service.title),
+      worksFor: { "@id": absoluteUrl("/#practice") },
+      sameAs: [practice.instagram],
+    },
+    {
+      "@type": ["MedicalBusiness", "ProfessionalService"],
+      "@id": absoluteUrl("/#practice"),
+      name: `${practice.name} · ${practice.brand}`,
+      alternateName: practice.brand,
+      url: absoluteUrl("/"),
+      image: absoluteUrl("/og.png"),
+      telephone: practice.phone,
+      address: { "@type": "PostalAddress", addressLocality: practice.city, addressCountry: practice.country },
+      areaServed: [{ "@type": "Country", name: "Pakistan" }, "Worldwide"],
+      availableLanguage: practice.languages,
+      founder: { "@id": absoluteUrl("/#sania-asif") },
+      sameAs: [practice.instagram],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Counselling and psychotherapy",
+        itemListElement: services.map(service => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name: service.title, description: service.text },
+        })),
+      },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faqs.map(faq => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
+    },
+  ],
+}).replace(/</g, "\\u003c");
 
 const videos = [
   { id: "PAVBdSP2xRw", number: "01", title: "Emotional Abuse" },
@@ -17,6 +73,7 @@ export default function Home() {
   const blogPosts = getPublishedPosts();
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <SiteHeader current="home" />
 
       <section className="hero" id="top">
@@ -25,13 +82,14 @@ export default function Home() {
             Psychologist | Addiction Recovery Specialist | 18+ Years of Clinical Experience
           </p>
           <h1>Sania Asif</h1>
-          <p className="hero-role">Clinical Psychologist</p>
+          <p className="hero-role">Clinical Psychologist &amp; Counsellor</p>
           <p className="hero-intro">
             With over 18 years of clinical experience, I combine individual
             counselling, family guidance and personalised aftercare to help
             individuals and families deal with issues such as depression,
             anxiety, OCD, addiction, schizophrenia, behavioural concerns,
-            parenting and relationship difficulties.
+            parenting and relationship difficulties. I also offer general
+            counselling for everyday stress, marriage and family concerns.
           </p>
           <p className="hero-availability">Private &amp; Online Sessions | By Appointment Only</p>
           <div className="hero-actions">
@@ -178,10 +236,69 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="care-section services-section" id="services">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">How Sania can help</p>
+            <h2>Counselling and therapy for life&apos;s big and small struggles.</h2>
+          </div>
+          <p>
+            Specialist care for mental health conditions and addiction, and
+            general counselling for everyday, relationship and family issues.
+          </p>
+        </div>
+        <div className="care-grid services-grid">
+          {services.map((service, index) => (
+            <div className="care-item" key={service.title}>
+              <span className="care-number">{String(index + 1).padStart(2, "0")}</span>
+              <h3>{service.title}</h3>
+              <p>{service.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="intro-section diaspora-section" id="online">
+        <div className="section-kicker">Online therapy worldwide</div>
+        <div className="intro-heading">
+          <h2>A counsellor who understands where you come from.</h2>
+        </div>
+        <div className="intro-copy">
+          <p>
+            For Pakistanis and South Asians living in the UK, USA, Canada, the
+            Gulf, Australia and beyond, it can be hard to find a therapist who
+            understands family expectations, culture, faith and the pressure
+            of living between two worlds.
+          </p>
+          <p>
+            Sania offers confidential online sessions in Urdu or English, at
+            times arranged around your time zone, so you can talk freely
+            without having to explain your background first.
+          </p>
+        </div>
+      </section>
+
       <section className="approach-band">
         <p className="eyebrow">Her approach</p>
         <h2>You don’t have to navigate it all alone.</h2>
         <p className="approach-description">A space to be heard. Support to move forward. Care that meets you where you are.</p>
+      </section>
+
+      <section className="faq-section" id="faq">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Questions</p>
+            <h2>Frequently asked questions.</h2>
+          </div>
+        </div>
+        <div className="faq-list">
+          {faqs.map(faq => (
+            <details key={faq.question}>
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </div>
       </section>
 
       <section className="contact-section" id="contact">
